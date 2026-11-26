@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" class="rc-ui">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>REZO CITY — Tiny Arms. Big Crimes.</title>
+<style>
+  @font-face { font-family: Bungee; src: url(assets/Bungee-Regular.ttf); }
+  html, body { margin: 0; height: 100%; background: #1a1030; overflow: hidden; font-family: Bungee, Impact, sans-serif; color: #fff;
+    -webkit-user-select: none; user-select: none; touch-action: none; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; transition: filter .5s; }
+  #c.dead { filter: grayscale(1) contrast(1.15); }
+  .ol { paint-order: stroke fill; -webkit-text-stroke: 6px #14101f; }
+  .txt { font: 900 2.1vmin "Arial Black", Arial, sans-serif; -webkit-text-stroke-width: 4px; }
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  body:not(.play) #hud { display: none; }
+  body.photo #hud > *:not(#sub):not(#banner) { display: none !important; }
+  #tr { position: absolute; right: 2.2vmin; top: 2.2vmin; text-align: right; }
+  #money { font-size: 5vmin; color: #7dff8a; line-height: 1; }
+  #loot { font-size: 2.6vmin; color: #ffd166; }
+  #heat { font-size: 4vmin; margin-top: .8vmin; letter-spacing: .2vmin; }
+  #heat span { opacity: .22; filter: grayscale(1); }
+  #heat span.on { opacity: 1; filter: none; }
+  .bar { width: 26vmin; height: 1.8vmin; background: #14101f; border: .5vmin solid #14101f; margin: .8vmin 0 0 auto; }
+  .bar i { display: block; height: 100%; background: #ff5e94; }
+  #carbar i { background: #4fd8e8; }
+  #board { margin-top: 1.4vmin; line-height: 1.5; }
+  #board b { color: #ffd166; font-weight: 900; }
+  #mission { position: absolute; left: 2.2vmin; top: 2.2vmin; max-width: 62vmin; }
+  #mtitle { font-size: 3vmin; color: #ffd166; }
+  #net { margin-top: .6vmin; opacity: .85; }
+  #feed { position: absolute; left: 2.2vmin; top: 22vmin; max-width: 60vmin; line-height: 1.5; }
+  #feed div { transition: opacity 1s; }
+  #feed .chat { color: #fff6d8; } #feed .sys { color: #b9b2c8; }
+  #map { position: absolute; left: 2.2vmin; bottom: 2.2vmin; width: 26vmin; height: 26vmin; border-radius: 50%; border: .7vmin solid #14101f; background: #19b3b8; }
+  #zone { position: absolute; right: 2.2vmin; bottom: 2.2vmin; font-size: 3.4vmin; color: #ffe9a8; opacity: 0; transition: opacity .6s; font-style: italic; }
+  #weapon { position: absolute; right: 2.2vmin; bottom: 8vmin; text-align: right; font-size: 3vmin; color: #fff6d8; line-height: 1.5; }
+  #weapon span { display: inline-block; width: 3.6vmin; margin-left: .6vmin; text-align: center; font-size: 2.4vmin; color: #14101f; background: #55505f; -webkit-text-stroke: 0; }
+  #weapon span.own { background: #b9b2c8; } #weapon span.on { background: #ffd166; }
+  #sub { position: absolute; left: 50%; bottom: 9vmin; transform: translateX(-50%); width: min(92vw, 110vmin); text-align: center;
+    font: 900 3vmin "Arial Black", Arial, sans-serif; -webkit-text-stroke-width: 5px; opacity: 0; transition: opacity .25s; }
+  #hint { position: absolute; left: 50%; bottom: 20vmin; transform: translateX(-50%); font-size: 2.6vmin; opacity: 0; white-space: nowrap; }
+  #heistbar { position: absolute; left: 50%; top: 16vmin; transform: translateX(-50%); font-size: 3.4vmin; color: #7dff8a; white-space: nowrap; display: none; }
+  #xhair { position: absolute; left: 50%; top: 50%; width: 2.4vmin; height: 2.4vmin; margin: -1.2vmin; display: none;
+    background: linear-gradient(#fff,#fff) center/100% .5vmin no-repeat, linear-gradient(#fff,#fff) center/.5vmin 100% no-repeat; filter: drop-shadow(.25vmin .25vmin 0 #14101f); }
+  #banner { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #btitle { font-size: 11vmin; line-height: 1; -webkit-text-stroke-width: 10px; }
+  #bsub { font: 900 3.2vmin "Arial Black", Arial, sans-serif; margin-top: 2vmin; -webkit-text-stroke-width: 5px; max-width: 90vw; }
+  .pop { position: absolute; font-size: 4vmin; transform: translate(-50%, -50%); white-space: nowrap; display: none; -webkit-text-stroke-width: 5px; }
+  .tag { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; display: none; font: 900 1.9vmin "Arial Black", Arial, sans-serif; -webkit-text-stroke-width: 4px; }
+  #chat { position: absolute; left: 31vmin; bottom: 2.6vmin; width: min(60vmin, 50vw); display: none; pointer-events: auto;
+    font: 900 2.2vmin "Arial Black", Arial, sans-serif; padding: 1vmin 1.4vmin; border: .6vmin solid #14101f; background: #fff6d8; color: #14101f; outline: 0; }
+  #shop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; pointer-events: auto; background: #14101f; border: .8vmin solid #ffd166; padding: 2.4vmin 3vmin; min-width: 52vmin; }
+  #shop h2 { margin: 0 0 1.6vmin; font-size: 4vmin; color: #ffd166; font-weight: 400; }
+  #shop button { display: flex; justify-content: space-between; gap: 4vmin; width: 100%; margin: .8vmin 0; padding: 1.2vmin 1.6vmin; font: inherit; font-size: 2.6vmin; color: #14101f; background: #fff6d8; border: 0; cursor: pointer; }
+  #shop button.poor { background: #7a7386; } #shop button.have { background: #7dff8a; }
+  #shop small { display: block; margin-top: 1.2vmin; font: 700 1.8vmin Arial, sans-serif; color: #b9b2c8; }
+  #title { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 4vh; box-sizing: border-box; text-align: center; }
+  #logo { font-size: min(17vw, 14vmin); line-height: .86; color: #ff5e94; -webkit-text-stroke-width: 12px; transform: rotate(-4deg); margin: 4vh 0 auto; }
+  #logo b { color: #ffd166; font-weight: 400; display: block; } #logo i { display: block; font-size: 30%; color: #4fd8e8; font-style: normal; -webkit-text-stroke-width: 6px; margin-top: 1.4vmin; }
+  #join { display: flex; gap: 1.2vmin; margin-bottom: 1.6vmin; pointer-events: auto; flex-wrap: wrap; justify-content: center; }
+  #join input { font: 900 2.6vmin "Arial Black", Arial, sans-serif; padding: 1.2vmin 1.6vmin; border: .7vmin solid #14101f; background: #fff6d8; color: #14101f; outline: 0; width: 30vmin; text-transform: none; }
+  #join input#gangIn { width: 18vmin; text-transform: uppercase; }
+  #start { pointer-events: auto; font: inherit; font-size: 4.4vmin; color: #14101f; background: #ffd166; border: .8vmin solid #14101f; padding: 1.4vmin 5vmin; cursor: pointer; }
+  #start:disabled { background: #998; cursor: default; }
+  #keys { font: 900 1.8vmin "Arial Black", Arial, sans-serif; margin-top: 2vmin; -webkit-text-stroke-width: 4px; line-height: 1.6; }
+  #fine { font: 700 1.5vmin Arial, sans-serif; opacity: .8; margin-top: 1vmin; }
+  #chars { display: flex; gap: 1.2vmin; margin-bottom: 1.6vmin; flex-wrap: wrap; justify-content: center; }
+  #chars .char { pointer-events: auto; cursor: pointer; padding: 0; border: .7vmin solid #14101f; background: #fff6d8; color: #14101f; font: inherit; font-size: 1.7vmin; width: 15vmin; display: flex; flex-direction: column; }
+  #chars .char img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #e8e2ee; }
+  #chars .char span { padding: .5vmin 0 .3vmin; }
+  #chars .char.on { border-color: #ffd166; background: #ffd166; transform: translateY(-.8vmin) rotate(-2deg); }
+</style>
+<!-- WS8: the one visual system (docs/UI.md) — tokens + fonts, then the skin over every existing surface. Linked here,
+     not imported from a feature, so the title / loading screen is already dressed while the city downloads. -->
+  <script type="module" crossorigin src="./assets/index-BnYw8gh2.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/vehicles-CPSsjQo0.js">
+  <link rel="modulepreload" crossorigin href="./assets/util-B9FtGRYB.js">
+  <link rel="modulepreload" crossorigin href="./assets/renderer-D5F2t-FG.js">
+  <link rel="modulepreload" crossorigin href="./assets/state-BeQbmYa1.js">
+  <link rel="modulepreload" crossorigin href="./assets/registry-CO1CHqgP.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-BSTL7Kz4.js">
+  <link rel="modulepreload" crossorigin href="./assets/preload-helper-CmsKOCeN.js">
+  <link rel="modulepreload" crossorigin href="./assets/gltf-DEdHkld0.js">
+  <link rel="modulepreload" crossorigin href="./assets/popups-Ddv79pLu.js">
+  <link rel="modulepreload" crossorigin href="./assets/hud-CNzItc6h.js">
+  <link rel="modulepreload" crossorigin href="./assets/basic-B7owyaE5.js">
+  <link rel="modulepreload" crossorigin href="./assets/boot-DoStKLbu.js">
+  <link rel="modulepreload" crossorigin href="./assets/loaders-BoSAest5.js">
+  <link rel="modulepreload" crossorigin href="./assets/device-VJxG6e7P.js">
+  <link rel="modulepreload" crossorigin href="./assets/quality-kB_wLlOF.js">
+  <link rel="modulepreload" crossorigin href="./assets/look-oDDBltLY.js">
+  <link rel="modulepreload" crossorigin href="./assets/city-DSfjPfpA.js">
+  <link rel="modulepreload" crossorigin href="./assets/account-C3qn98UB.js">
+  <link rel="modulepreload" crossorigin href="./assets/connect-Bo5G0xCx.js">
+  <link rel="modulepreload" crossorigin href="./assets/touch-11gEbZOi.js">
+  <link rel="modulepreload" crossorigin href="./assets/game-8OkULrfJ.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-BLSlnETG.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="mission"><div id="mtitle" class="ol"></div><div id="mtext" class="ol txt"></div><div id="net" class="ol txt"></div></div>
+  <div id="feed" class="ol txt"></div>
+  <div id="tr">
+    <div id="money" class="ol">$0</div>
+    <div id="loot" class="ol"></div>
+    <div id="heat"><span>🌶️</span><span>🌶️</span><span>🌶️</span><span>🌶️</span><span>🌶️</span></div>
+    <div class="bar" id="hpbar"><i></i></div>
+    <div class="bar" id="carbar" style="display:none"><i></i></div>
+    <div id="board" class="ol txt"></div>
+  </div>
+  <canvas id="map" width="220" height="220"></canvas>
+  <div id="zone" class="ol"></div>
+  <div id="weapon" class="ol"></div>
+  <div id="heistbar" class="ol"></div>
+  <div id="xhair"></div>
+  <div id="hint" class="ol"></div>
+  <div id="sub" class="ol"></div>
+  <div id="banner"><div id="btitle" class="ol"></div><div id="bsub" class="ol"></div></div>
+  <div id="pops"></div><div id="tags"></div>
+  <input id="chat" maxlength="120" placeholder="say something…  /gang TAG  ·  /leave" autocomplete="off">
+  <div id="shop"></div>
+</div>
+<div id="title">
+  <div id="logo" class="ol">REZO<b>CITY</b><i>TINY ARMS. BIG CRIMES.</i></div>
+  <div id="chars"></div>
+  <div id="join"><input id="nameIn" maxlength="14" placeholder="dino name" autocomplete="off"><input id="gangIn" maxlength="4" placeholder="gang" autocomplete="off"></div>
+  <button id="start" disabled>LOADING…</button>
+  <div id="keys" class="ol">WASD move / drive / fly · SHIFT sprint (heli: down) · SPACE jump — hop fences (car: handbrake, heli: up) · E get in / out / shop<br>
+    SHOOT: hold LEFT MOUSE (or X) · RIGHT MOUSE guard (fists) · 1-7 / wheel / Q / hold TAB change weapon · 0 fists · R reload · H pie · Z plant / bag · G detonate<br>
+    V first / third person · C camera angle · F roar-bonk · N honk · M map · B gang · hold L players · ENTER chat ( /gang TAG ) · O settings · P photo mode · K skip tutorial step<br>
+    Rob the EGG BANK together, buy guns at EGGS &amp; AMMO, cars and the chopper at TINY ARMS MOTORS, lose the cops to keep the loot.</div>
+  <div id="fine" class="ol">An original parody by Rezonasaur HQ. No dinosaurs were licensed to drive during production.</div>
+</div>
+<script src="lib/three.min.js"></script>
+</body>
+</html>
